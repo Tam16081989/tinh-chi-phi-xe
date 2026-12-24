@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tính chi phí xe 1T9</title>
+<meta name="claude:search" content="Máy tính chi phí chuyến xe tải 1,9 tấn: nhập số km để xem lương tài xế, nhiên liệu, khấu hao, bảo trì và các khoản khác cùng tổng chi phí. Vehicle trip cost calculator.">
+<style>
+:root{--bg:#f4f5f2;--card:#fff;--fg:#1d2420;--mu:#667069;--ac:#d9531e;--ln:#dde0da;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#141816;--card:#1e2421;--fg:#e8ece9;--mu:#99a39c;--ac:#ff8a55;--ln:#323a35}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#141816;--card:#1e2421;--fg:#e8ece9;--mu:#99a39c;--ac:#ff8a55;--ln:#323a35}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif}
+main{max-width:480px;margin:auto;padding:16px}h1{font-size:20px}
+section{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:14px;margin-bottom:12px}
+label{display:block;color:var(--mu);font-size:14px;margin-bottom:8px}
+input[type=number]{width:100%;font:inherit;padding:8px;background:var(--bg);color:var(--fg);border:1px solid var(--ln);border-radius:8px}
+#km{font-size:30px}table{width:100%;border-collapse:collapse}td{padding:7px 0;border-bottom:1px solid var(--ln)}td+td{text-align:right;font-variant-numeric:tabular-nums}
+#t{font-size:30px;font-weight:700;color:var(--ac)}
+</style></head><body><main>
+<h1>Chi phí chuyến xe 1T9</h1>
+<section>
+<label>Số km chưa quy đổi<input type="number" id="km" inputmode="decimal" min="0" placeholder="VD: 225.2"></label>
+<label>Giá dầu (đ/lít)<input type="number" id="dau" value="18140"></label>
+<label><input type="checkbox" id="adm" checked> Tính phí Admin 25.000đ (tuyến _T_ và _C_ trong sheet không tính)</label>
+</section>
+<section><div>Tổng chi phí / chuyến</div><div id="t">–</div><div id="s" style="color:var(--mu)"></div><table id="r"></table></section>
+</main>
+<script>
+const B=[[0,2374,0],[30,1899,71220],[100,1519,204150],[150,1215,280100],[200,972,340850],[300,778,438050],[400,622,515850],[500,498,578050],[600,398,627850],[800,318,707450],[1000,254,771050]];
+const $=i=>document.getElementById(i),f=n=>Math.round(n).toLocaleString('vi-VN')+' đ';
+function calc(){
+ const km=+$('km').value,gia=+$('dau').value;
+ if(!(km>0)){$('t').textContent='–';$('s').textContent='Nhập số km để tính';$('r').innerHTML='';return}
+ const d=km*1.03;let b=B[0];for(const x of B)if(d>x[0])b=x;
+ const rows=[['CP lương tài xế',((d-b[0])*b[1]+b[2])*1.3],['CP nhiên liệu',d*11/100*gia],
+ ['CP khấu hao xe',(529584755.7-158875426.71)/(5*145511)*km],['CP BTBD',37018257/145500*km],['CP khác',10000000/145500*km],
+ ['CP lobby / chuyến',5000],['CP admin',$('adm').checked?25000:0]];
+ const t=rows.reduce((a,x)=>a+x[1],0);
+ $('t').textContent=f(t);
+ $('s').textContent='Km quy đổi (+3%): '+d.toLocaleString('vi-VN',{maximumFractionDigits:2})+' · '+f(t/km)+'/km';
+ $('r').innerHTML=rows.map(x=>`<tr><td>${x[0]}</td><td>${f(x[1])}</td></tr>`).join('');
+}
+document.addEventListener('input',calc);calc();
+</script></body></html>
